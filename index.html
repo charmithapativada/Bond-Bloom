@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BondBloom 💖 Personal Relationship Keepsake</title>
+  <!-- Google Fonts: Playfair Display for romance, Outfit for UI, Great Vibes for cards -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Canvas for Fireworks & Floating Particles -->
+  <canvas id="fireworks-canvas"></canvas>
+  <div class="floating-hearts-container" id="hearts-container"></div>
+
+  <!-- Ambient Sound Control Floating Pill (visible throughout) -->
+  <div class="music-floating-pill hidden" id="music-pill">
+    <button class="pill-btn" id="play-pause-btn" title="Toggle Music">
+      <i class="fas fa-play"></i>
+    </button>
+    <div class="visualizer-bars" id="music-visualizer-mini">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </div>
+    <span class="music-track-name" id="track-name-display">Procedural Harp</span>
+    <button class="pill-btn" id="music-settings-btn" title="Music Settings">
+      <i class="fas fa-sliders-h"></i>
+    </button>
+    <div class="music-dropdown hidden" id="music-dropdown">
+      <label>Choose Track</label>
+      <select id="music-track-select">
+        <option value="synth-harp">Procedural Harp (Synth)</option>
+        <option value="synth-ambient">Lofi Heartbeat (Synth)</option>
+        <option value="upload">Upload Custom Audio</option>
+      </select>
+      <input type="file" id="custom-audio-file" accept="audio/*" class="hidden" />
+      <button class="music-upload-btn" id="trigger-audio-upload">
+        <i class="fas fa-upload"></i> Upload MP3
+      </button>
+      <div class="volume-slider-container">
+        <i class="fas fa-volume-down"></i>
+        <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.5" />
+        <i class="fas fa-volume-up"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Switcher floating pill -->
+  <div class="theme-floating-pill hidden" id="theme-pill">
+    <button class="theme-btn" id="theme-toggle-btn" title="Switch Theme">
+      <i class="fas fa-palette"></i>
+    </button>
+    <div class="theme-menu hidden" id="theme-menu">
+      <div class="theme-option active" data-theme="sweet-valentine">
+        <span class="color-dot valentine"></span> Sweet Valentine
+      </div>
+      <div class="theme-option" data-theme="midnight-rose">
+        <span class="color-dot midnight"></span> Midnight Rose
+      </div>
+      <div class="theme-option" data-theme="lavender-dream">
+        <span class="color-dot lavender"></span> Lavender Dream
+      </div>
+      <div class="theme-option" data-theme="sunset-glow">
+        <span class="color-dot sunset"></span> Sunset Glow
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: Welcome / Entry Gate (Personalizer) -->
+  <div class="welcome-screen" id="welcome-screen">
+    <div class="welcome-card glass-panel">
+      <div class="welcome-header">
+        <div class="logo-heart"><i class="fas fa-heartbeat"></i></div>
+        <h1 class="logo-text">BondBloom</h1>
+        <p class="welcome-subtitle">Create a magical, interactive keepsake for someone special</p>
+      </div>
+
+      <div class="welcome-form">
+        <div class="input-group">
+          <label for="user-name">Their Name</label>
+          <input type="text" id="user-name" placeholder="Enter Name..." autocomplete="off">
+        </div>
+
+        <div class="input-group">
+          <label for="user-relation">Their Relation to You</label>
+          <select id="user-relation">
+            <option value="" disabled selected>Select relationship...</option>
+            <option value="love">My Love 💖</option>
+            <option value="mother">My Mother 🌸</option>
+            <option value="father">My Father 🛡️</option>
+            <option value="friend">My Friend 🌟</option>
+            <option value="brother">My Brother 🤝</option>
+            <option value="sister">My Sister 🎀</option>
+          </select>
+        </div>
+
+        <button class="magic-btn" id="enter-magic-btn">
+          <span>Create Magic</span> <i class="fas fa-sparkles"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLLABLE APP -->
+  <div class="main-app hidden" id="main-app">
+    
+    <!-- Navigation Indicator dot tracker -->
+    <div class="nav-dots">
+      <a href="#sec-words" class="dot active" data-section="sec-words" title="Heartful Words"></a>
+      <a href="#sec-photo" class="dot" data-section="sec-photo" title="Memory Lane"></a>
+      <a href="#sec-bouquet" class="dot" data-section="sec-bouquet" title="3D Bouquet Studio"></a>
+      <a href="#sec-voice" class="dot" data-section="sec-voice" title="Voice Message"></a>
+      <a href="#sec-card" class="dot" data-section="sec-card" title="Sealed Card"></a>
+    </div>
+
+
+<section id="sec-words" class="app-section">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fas fa-quote-left"></i> Heartful Words</span>
+          <h2 class="section-title">Deep Messages Crafted For <span class="recipient-name">Them</span></h2>
+          <p class="section-desc">Generate beautiful, procedurally written letters and expressions of love and gratitude.</p>
+        </div>
+
+        <div class="words-grid">
+          <div class="words-control-panel glass-panel animate-on-scroll">
+            <h3>Customize Message Style</h3>
+            <div class="preset-selector">
+              <button class="preset-btn active" data-style="deep">Deep & Meaningful</button>
+              <button class="preset-btn" data-style="poetic">Poetic & Dreamy</button>
+              <button class="preset-btn" data-style="cheesy">Cheesy & Playful</button>
+              <button class="preset-btn" data-style="gratitude">Endless Gratitude</button>
+            </div>
+            
+            <button class="action-btn primary-btn" id="generate-quote-btn">
+              <i class="fas fa-magic"></i> Generate New Words
+            </button>
+          </div>
+
+          <div class="words-display-panel glass-panel animate-on-scroll delay-1">
+            <div class="paper-letter">
+              <div class="letter-top">
+                <span class="letter-date" id="letter-date">May 22, 2026</span>
+                <span class="letter-salutation">My Dearest <span class="recipient-name">Love</span>,</span>
+              </div>
+              <div class="letter-body" id="quote-text-container">
+                <!-- Quote text typed here -->
+                <p class="quote-text" id="quote-text">Click the button on the left to write a personalized message...</p>
+              </div>
+              <div class="letter-bottom">
+                <span class="letter-valediction">Forever Yours,</span>
+                <span class="letter-sender-name" id="sender-name-display">With Love</span>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <button class="icon-btn-text" id="copy-quote-btn" title="Copy to Clipboard">
+                <i class="far fa-copy"></i> Copy Text
+              </button>
+              <button class="icon-btn-text" id="use-quote-btn" title="Inject into Greeting Card">
+                <i class="far fa-envelope"></i> Add to Greeting Card
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        
+  
+          <div class="scroll-indicator">
+            <span>Scroll to Memory Lane</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+    </section>
+
+    <!-- SECTION 2: Memory Lane (Photo Uploader & Frames) -->
+    <section id="sec-photo" class="app-section">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fas fa-camera"></i> Memory Lane</span>
+          <h2 class="section-title">Upload & Frame Your Memories</h2>
+          <p class="section-desc">Place your favorite couple photo in a romantic keepsake frame and add custom overlays.</p>
+        </div>
+
+        <div class="photo-grid">
+          <div class="photo-controls glass-panel animate-on-scroll">
+            <h3>Frame Customizer</h3>
+            
+            <div class="control-group">
+              <label>1. Select Frame Template</label>
+              <div class="frame-selector">
+                <div class="frame-opt active" data-frame="polaroid">Polaroid</div>
+                <div class="frame-opt" data-frame="heart-locket">Heart Locket</div>
+                <div class="frame-opt" data-frame="neon-glow">Neon Glow</div>
+                <div class="frame-opt" data-frame="floral-border">Floral Border</div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>2. Photo Filters</label>
+              <div class="filter-selector">
+                <button class="filter-btn active" data-filter="normal">None</button>
+                <button class="filter-btn" data-filter="romantic">Romantic Warmth</button>
+                <button class="filter-btn" data-filter="vintage">Vintage Sepia</button>
+                <button class="filter-btn" data-filter="noir">Noir B&W</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="photo-caption-input">3. Frame Caption</label>
+              <input type="text" id="photo-caption-input" placeholder="e.g. Forever & Always" />
+            </div>
+
+            <div class="control-group sliders">
+              <div class="slider-row">
+                <label>Scale</label>
+                <input type="range" id="photo-scale" min="0.5" max="2" step="0.05" value="1" />
+              </div>
+              <div class="slider-row">
+                <label>Rotation</label>
+                <input type="range" id="photo-rotate" min="-180" max="180" step="1" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-canvas-area glass-panel animate-on-scroll delay-1">
+            <!-- Canvas container designed to show the interactive frame -->
+            <div class="frame-display-container" id="frame-display-container">
+              
+              <!-- Floating upload button overlay -->
+              <div class="upload-placeholder" id="upload-placeholder">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <span>Drag & drop or click to upload your photo</span>
+                <input type="file" id="photo-input" accept="image/*" class="hidden" />
+              </div>
+
+              <!-- Interactive Framed Elements rendering here -->
+              <div class="framed-photo-wrapper polaroid-frame hidden" id="framed-photo-wrapper">
+                <div class="frame-inner">
+                  <div class="photo-cropper">
+                    <img id="user-photo-img" src="" alt="Couple Memory" draggable="true" />
+                  </div>
+                  <div class="frame-border-gfx"></div>
+                  <div class="frame-caption" id="frame-caption-text">Forever & Always</div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="card-actions">
+              <button class="icon-btn-text" id="upload-new-btn"><i class="fas fa-file-image"></i> Change Photo</button>
+              <button class="icon-btn-text" id="download-frame-btn" disabled><i class="fas fa-download"></i> Save Frame</button>
+              <button class="icon-btn-text" id="use-photo-in-card-btn" disabled><i class="fas fa-heart"></i> Add to Greeting Card</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-indicator">
+          <span>Scroll to Bouquet Studio</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 3D Bouquet Studio (Three.js Customizer) -->
+    <section id="sec-bouquet" class="app-section">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fas fa-seedling"></i> Bouquet Studio</span>
+          <h2 class="section-title">Design a 3D Bouquet of Flowers</h2>
+          <p class="section-desc">Procedurally arrange virtual flowers in an interactive 3D vase. Zoom, rotate, and select colors.</p>
+        </div>
+
+        <div class="bouquet-grid">
+          <div class="bouquet-controls glass-panel animate-on-scroll">
+            <h3>Arrangement Tools</h3>
+            
+            <div class="control-group">
+              <label>1. Add Flowers to Vase</label>
+              <div class="flower-add-buttons">
+                <button class="add-flower-btn" data-flower="rose">
+                  <span class="btn-emoji">🌹</span> Rose
+                </button>
+                <button class="add-flower-btn" data-flower="tulip">
+                  <span class="btn-emoji">🌷</span> Tulip
+                </button>
+                <button class="add-flower-btn" data-flower="daisy">
+                  <span class="btn-emoji">🌼</span> Daisy
+                </button>
+                <button class="add-flower-btn" data-flower="sunflower">
+                  <span class="btn-emoji">🌻</span> Sunflower
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>2. Flower Color Tone</label>
+              <div class="color-picker-group">
+                <span class="color-dot-picker active" data-color="#ff2e63" style="background-color: #ff2e63;"></span>
+                <span class="color-dot-picker" data-color="#ff758c" style="background-color: #ff758c;"></span>
+                <span class="color-dot-picker" data-color="#ffe600" style="background-color: #ffe600;"></span>
+                <span class="color-dot-picker" data-color="#b83b5e" style="background-color: #b83b5e;"></span>
+                <span class="color-dot-picker" data-color="#a370f7" style="background-color: #a370f7;"></span>
+                <span class="color-dot-picker" data-color="#ffffff" style="background-color: #ffffff; border: 1px solid rgba(0,0,0,0.2);"></span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>3. Vase Style</label>
+              <select id="vase-style-select">
+                <option value="glass">Clear Crystal Vase</option>
+                <option value="ceramic">White Ceramic Vase</option>
+                <option value="gold">Vintage Gold Vase</option>
+              </select>
+            </div>
+
+            <div class="flower-count-indicator">
+              <span>Flowers Arranged: <strong id="flower-count">0</strong></span>
+              <button class="clear-btn" id="clear-bouquet-btn"><i class="fas fa-trash-alt"></i> Empty Vase</button>
+            </div>
+          </div>
+
+          <div class="bouquet-canvas-area glass-panel animate-on-scroll delay-1">
+            <div class="canvas-3d-wrapper" id="canvas-3d-container">
+              <!-- Three.js Canvas renders inside this -->
+              <div class="canvas-loading" id="canvas-loading">
+                <div class="spinner"></div>
+                <span>Growing Your Garden...</span>
+              </div>
+              <div class="bouquet-tag-overlay hidden" id="bouquet-tag-overlay">
+                <div class="tag-string"></div>
+                <div class="tag-body">
+                  <div class="tag-text" id="bouquet-tag-text">Handcrafted with Love</div>
+                  <div class="tag-sub">For <span class="recipient-name">Them</span></div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <div class="canvas-tip"><i class="fas fa-sync-alt"></i> Left-click + drag to rotate 3D view</div>
+              <button class="icon-btn-text" id="attach-bouquet-card-btn"><i class="fas fa-gift"></i> Attach to Card</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-indicator">
+          <span>Scroll to Voice Message</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Voice Message (MediaRecorder & Web Audio) -->
+    <section id="sec-voice" class="app-section">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fas fa-microphone"></i> Voice Message</span>
+          <h2 class="section-title">Whisper Your Heartfelt Words</h2>
+          <p class="section-desc">Record a voice memo and apply romantic filters, echo effect, or speed adjustments.</p>
+        </div>
+
+        <div class="voice-layout glass-panel animate-on-scroll">
+          <div class="voice-recorder-box">
+            
+            <!-- Microphone status icon -->
+            <div class="mic-status-circle" id="mic-status-circle">
+              <i class="fas fa-microphone"></i>
+              <div class="pulse-ring"></div>
+            </div>
+            
+            <div class="recording-timer" id="recording-timer">00:00</div>
+
+            <!-- Waveform visualizer container -->
+            <div class="waveform-container">
+              <canvas id="voice-waveform-canvas"></canvas>
+            </div>
+
+            <!-- Record Buttons -->
+            <div class="voice-controls-row">
+              <button class="voice-btn record" id="record-btn" title="Record Message">
+                <i class="fas fa-circle"></i> Record
+              </button>
+              <button class="voice-btn stop hidden" id="stop-btn" title="Stop Recording">
+                <i class="fas fa-stop"></i> Stop
+              </button>
+              <button class="voice-btn play hidden" id="voice-play-btn" title="Play Recording">
+                <i class="fas fa-play"></i> Play
+              </button>
+              <button class="voice-btn delete hidden" id="voice-delete-btn" title="Delete Recording">
+                <i class="fas fa-trash"></i> Reset
+              </button>
+            </div>
+
+            <!-- Filters options (only selectable once audio recorded) -->
+            <div class="voice-filters-wrapper disabled" id="voice-filters-container">
+              <h4>Audio Effect Filters</h4>
+              <div class="audio-filters-grid">
+                <button class="filter-chip active" data-voice-filter="none">Normal Voice</button>
+                <button class="filter-chip" data-voice-filter="sweet">Sweet Vocal (Pitch Up)</button>
+                <button class="filter-chip" data-voice-filter="deep">Deep Romance (Pitch Down)</button>
+                <button class="filter-chip" data-voice-filter="echo">Echo Valley (Reverb)</button>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="action-btn primary-btn" id="attach-voice-card-btn" disabled>
+                <i class="fas fa-paperclip"></i> Attach Audio to Card
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="scroll-indicator">
+          <span>Scroll to Greeting Card</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Sealed Greeting Card & Fireworks -->
+    <section id="sec-card" class="app-section">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fas fa-envelope-open-text"></i> Keepsake Card</span>
+          <h2 class="section-title">The Sealed Message</h2>
+          <p class="section-desc">Wrap everything inside a premium 3D envelope. Sending it unlocks the celebration.</p>
+        </div>
+
+        <div class="card-studio-layout">
+          
+          <!-- Core Envelope and Card Component -->
+          <div class="envelope-wrapper animate-on-scroll" id="envelope-wrapper">
+            
+            <!-- Envelope Body -->
+            <div class="envelope" id="interactive-envelope">
+              <div class="envelope-flap" id="envelope-flap"></div>
+              <div class="envelope-pocket"></div>
+              
+              <!-- Greeting Card sliding out of envelope -->
+              <div class="virtual-card" id="greeting-card">
+                
+                <!-- Card Front Panel -->
+                <div class="card-face card-front">
+                  <div class="card-cover-design">
+                    <div class="decor-corner top-left"></div>
+                    <div class="decor-corner top-right"></div>
+                    <div class="decor-corner bottom-left"></div>
+                    <div class="decor-corner bottom-right"></div>
+                    
+                    <div class="cover-heart-seal"><i class="fas fa-heart"></i></div>
+                    <h2 class="cover-title">A Message For</h2>
+                    <h1 class="cover-name recipient-name">You</h1>
+                    <p class="cover-date" id="card-date-label">May 2026</p>
+                    <div class="cover-instruction">Click to Open & Flip</div>
+                  </div>
+                </div>
+
+                <!-- Card Inside Panel (displays message, photo, voice message button) -->
+                <div class="card-face card-back">
+                  <div class="card-inside-grid">
+                    
+                    <!-- Inside Left: Image & Voice player -->
+                    <div class="inside-left">
+                      <div class="card-photo-placeholder" id="card-photo-target">
+                        <div class="no-photo-card-text">
+                          <i class="fas fa-heart"></i>
+                          <span>No Memory Attached</span>
+                        </div>
+                      </div>
+                      <div class="voice-card-attachment hidden" id="card-voice-attachment">
+                        <button class="voice-play-card-btn" id="play-card-voice-btn">
+                          <i class="fas fa-play"></i> Listen to voice note
+                        </button>
+                        <div class="voice-soundwaves">
+                          <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Inside Right: Letter Message -->
+                    <div class="inside-right">
+                      <h3 class="card-heading">Dear <span class="recipient-name">Recipient</span>,</h3>
+                      <div class="card-body-text" id="card-message-target">
+                        No custom words selected. Go to section 1 to choose heartful words and add them to this card.
+                      </div>
+                      <div class="card-signature">
+                        <span>With all my love,</span>
+                        <h4 id="card-sender-signature">Sender</h4>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+              
+              <!-- Envelope Seal Lock -->
+              <div class="wax-seal" id="envelope-wax-seal">
+                <i class="fas fa-heart"></i>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Controls for envelope -->
+          <div class="card-studio-controls glass-panel animate-on-scroll delay-1">
+            <h3>Keepsake Controls</h3>
+            
+            <div class="attachments-checklist">
+              <h4>Attachments Checklist:</h4>
+              <ul>
+                <li id="check-words"><i class="fas fa-times-circle error-icon"></i> Heartful Words Added</li>
+                <li id="check-photo"><i class="fas fa-times-circle error-icon"></i> Couple Photo Placed</li>
+                <li id="check-bouquet"><i class="fas fa-times-circle error-icon"></i> 3D Bouquet Arranged</li>
+                <li id="check-voice"><i class="fas fa-times-circle error-icon"></i> Voice Message Attached</li>
+              </ul>
+            </div>
+
+            <div class="card-sender-input-group">
+              <label for="sender-name-input">Your Name (Sender Signature)</label>
+              <input type="text" id="sender-name-input" placeholder="Your Name..." />
+            </div>
+
+            <div class="card-envelope-actions">
+              <button class="action-btn secondary-btn" id="preview-card-btn">
+                <i class="fas fa-eye"></i> Open Envelope
+              </button>
+              <button class="action-btn primary-btn" id="seal-send-card-btn">
+                <i class="fas fa-paper-plane"></i> Seal & Send Keepsake
+              </button>
+            </div>
+            <div class="download-all-keepsake-container hidden" id="download-all-keepsake-container">
+              <button class="action-btn primary-btn download-btn" id="download-pdf-btn">
+                <i class="fas fa-file-download"></i> Download Memory Bundle
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CDN scripts -->
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Three.js OrbitControls -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Application Logic Modules -->
+  <script src="js/theme.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/bouquet.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/fireworks.js"></script>
+  <script src="js/card.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
